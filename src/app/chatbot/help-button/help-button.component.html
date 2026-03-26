@@ -1,3 +1,18 @@
-<div id="assistant-launcher" class="pointer help-button" [class.open]="isAssistantOpen" (mouseenter)="onHelpHover(true)" (mouseleave)="onHelpHover(false)" (click)="onHelpClick()">
-    <div class="dialog-bubble" [class.show]="!isAssistantOpen && isAssistantHover">Need help?</div>
+<div
+  id="assistant-launcher"
+  class="pointer help-button"
+  [class.open]="isAssistantOpen"
+  (mouseenter)="onHelpHover(true)"
+  (mouseleave)="onHelpHover(false)"
+  (click)="onHelpClick()"
+>
+  <img
+    ngSrc="assets/AI-Chat-Bot-Icon.png"
+    alt="Chat Bot Assistant"
+    class="bot-icon"
+    width="48"
+    height="48"
+    priority
+  />
+  <div class="dialog-bubble" [class.show]="!isAssistantOpen && isAssistantHover">Need help?</div>
 </div>

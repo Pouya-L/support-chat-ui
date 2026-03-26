@@ -1,4 +1,5 @@
 @use '../styles/variables';
+@use 'sass:color';
 
 .assistant-chatbox {
   width: 100%;
@@ -489,7 +490,7 @@
       transition: all 0.3s ease;
 
       &:hover {
-        background-color: darken(variables.$orange, 10%);
+        background-color: color.adjust(variables.$orange, $lightness: -10%);
         transform: translateY(-2px);
       }
 

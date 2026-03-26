@@ -302,7 +302,7 @@ export class AssistantService {
     }
 
     this.requestsService
-      .postWithJson(`/api/assistant/feedback`, {
+      .postWithJson(`/api/feedback`, {
         thread_id: threadId,
         feedback: feedback,
       })
