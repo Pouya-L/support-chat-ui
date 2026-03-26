@@ -10,8 +10,6 @@ import {
 import { catchError } from 'rxjs/operators';
 import { of } from 'rxjs';
 
-const hostname: string = 'https://endlessly-frank-blowfish.ngrok-free.app/api/aptoide-support';
-
 export class RequestParameters {
   constructor(
     public label: string,
@@ -31,7 +29,7 @@ export class ApiService {
     doCatchError = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     for (const parameter of parameters) {
       httpParams = httpParams.append(parameter.label, parameter.data);
@@ -59,7 +57,7 @@ export class ApiService {
     doCatchError = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     for (const parameter of parameters) {
       httpParams = httpParams.set(parameter.label, parameter.data);
@@ -86,7 +84,7 @@ export class ApiService {
     nocache = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     const formData = new FormData();
     for (const parameter of parameters) {
       if (['boolean', 'number'].includes(typeof parameter.data)) {
@@ -112,7 +110,7 @@ export class ApiService {
     nocache = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     if (nocache) {
       httpParams = httpParams.set('nocache', true.toString());
@@ -136,7 +134,7 @@ export class ApiService {
     nocache = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     for (const parameter of parameters) {
       httpParams = httpParams.append(parameter.label, parameter.data);
@@ -152,7 +150,7 @@ export class ApiService {
   }
 
   postWithList(url: string, list: string[] = [], nocache = false, responseType: any = 'json') {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     if (nocache) {
       httpParams = httpParams.set('nocache', true.toString());
@@ -165,7 +163,7 @@ export class ApiService {
   }
 
   postWithJson(url: string, json: any, nocache = false, responseType: any = 'json') {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     let httpParams = new HttpParams();
     if (nocache) {
       httpParams = httpParams.set('nocache', true.toString());
@@ -183,7 +181,7 @@ export class ApiService {
     nocache = false,
     responseType: any = 'json',
   ) {
-    url = `${hostname}${url}`;
+    url = `${url}`;
     const formData = new FormData();
     for (const parameter of parameters) {
       if (['boolean', 'number'].includes(typeof parameter.data)) {

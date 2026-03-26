@@ -70,8 +70,10 @@ export class AssistantDialogComponent implements AfterViewInit {
   }
 
   openIntercom() {
-    this.dialogRef.close();
-    (<any>window).Intercom('show');
+    this.assistantService.sendMessageToIntercom('Hello!').subscribe(() => {
+      this.dialogRef.close();
+      (<any>window).Intercom('show');
+    });
   }
 
   closeDialog() {

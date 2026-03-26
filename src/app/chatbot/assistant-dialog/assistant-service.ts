@@ -4,6 +4,11 @@ import { ApiService, RequestParameters } from './api-service';
 import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 
+const AGENT_HOSTNAME: string =
+  'https://endlessly-frank-blowfish.ngrok-free.app/api/aptoide-support';
+const API_HOSTNAME: string = 'https://nonarmigerous-nonpersonally-allyson.ngrok-free.dev';
+const WALLET_ADDRESS: string = '0xC08a2cF6154256D17c53bE3E94E8a8ce0Fdf184f';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -118,50 +123,6 @@ export class AssistantService {
 
   getConversationHistory(): void {
     return;
-
-    this.threadsList.next(null);
-    this.loadingConversationHistory.next(true);
-    this.scrollToBottomTrigger.next();
-
-    const parameters: RequestParameters[] = [];
-    parameters.push({ label: 'order', data: 'DESC' });
-    parameters.push({ label: 'sort', data: 'updated_at' });
-    parameters.push({ label: 'limit', data: '5' });
-
-    if (this.threadId.value) {
-      parameters.push({ label: 'exclude_thread_id', data: this.threadId.value });
-    }
-
-    this.requestsService.get(`/api/assistant/threads`, parameters, true).subscribe({
-      next: (res: any) => {
-        this.loadingConversationHistory.next(false);
-        this.threadsList.next(
-          res.map((thread) => ({
-            ...thread,
-            updated_at: moment(thread.updated_at).local().calendar(null, {
-              sameDay: `[Today] h:mm A`,
-              lastDay: `[Yesterday] h:mm A`,
-              lastWeek: 'MM/DD, h:mm A',
-              sameElse: 'MM/DD/YYYY h:mm A',
-            }),
-          })),
-        );
-        this.scrollToBottomTrigger.next();
-      },
-      error: () => {
-        this.loadingConversationHistory.next(false);
-        const errorMessage =
-          'Opps! Something went wrong while fetching previous conversations. 😔\n\nPlease try again later.';
-        this.messagesList.next(
-          this.messagesList.value.concat({
-            type: 'error',
-            content: errorMessage,
-            timestamp: moment().local().format(`[Today] h:mm A`),
-          }),
-        );
-        this.scrollToBottomTrigger.next();
-      },
-    });
   }
 
   openConversation(threadId: string): void {
@@ -173,43 +134,45 @@ export class AssistantService {
     this.loadingConversation.next(true);
     this.suggestions.next([]);
 
-    this.requestsService.get(`/api/assistant/threads/${threadId}`, [], true).subscribe({
-      next: (res: any) => {
-        this.loadingConversation.next(false);
+    this.requestsService
+      .get(`${AGENT_HOSTNAME}/api/assistant/threads/${threadId}`, [], true)
+      .subscribe({
+        next: (res: any) => {
+          this.loadingConversation.next(false);
 
-        this.messagesList.next(
-          res.map((message) => ({
-            type: message.author === 'system' ? 'ai' : 'user',
-            content: message.content,
-            timestamp: moment(message.timestamp).local().calendar(null, {
-              sameDay: `[Today] h:mm A`,
-              lastDay: `[Yesterday] h:mm A`,
-              lastWeek: 'MM/DD, h:mm A',
-              sameElse: 'MM/DD/YYYY h:mm A',
+          this.messagesList.next(
+            res.map((message) => ({
+              type: message.author === 'system' ? 'ai' : 'user',
+              content: message.content,
+              timestamp: moment(message.timestamp).local().calendar(null, {
+                sameDay: `[Today] h:mm A`,
+                lastDay: `[Yesterday] h:mm A`,
+                lastWeek: 'MM/DD, h:mm A',
+                sameElse: 'MM/DD/YYYY h:mm A',
+              }),
+            })),
+          );
+
+          this.suggestions.next(thread.suggestions);
+
+          this.scrollToBottomTrigger.next();
+          this.focusInputTrigger.next();
+        },
+        error: () => {
+          this.loadingConversation.next(false);
+          const errorMessage =
+            'Oops! Something went wrong while loading the conversation. 😔\n\nPlease try again later.';
+          this.messagesList.next(
+            this.messagesList.value.concat({
+              type: 'error',
+              content: errorMessage,
+              timestamp: moment().local().format(`[Today] h:mm A`),
             }),
-          })),
-        );
-
-        this.suggestions.next(thread.suggestions);
-
-        this.scrollToBottomTrigger.next();
-        this.focusInputTrigger.next();
-      },
-      error: () => {
-        this.loadingConversation.next(false);
-        const errorMessage =
-          'Oops! Something went wrong while loading the conversation. 😔\n\nPlease try again later.';
-        this.messagesList.next(
-          this.messagesList.value.concat({
-            type: 'error',
-            content: errorMessage,
-            timestamp: moment().local().format(`[Today] h:mm A`),
-          }),
-        );
-        this.scrollToBottomTrigger.next();
-        this.focusInputTrigger.next();
-      },
-    });
+          );
+          this.scrollToBottomTrigger.next();
+          this.focusInputTrigger.next();
+        },
+      });
   }
 
   sendMessage(receivedMessage: string): void {
@@ -230,7 +193,6 @@ export class AssistantService {
 
     this.scrollToBottomTrigger.next();
 
-    const walletAddress: string = '0xC08a2cF6154256D17c53bE3E94E8a8ce0Fdf184f';
     let conversation: any[] = [];
     if (this.previousResponse.value && this.previousResponse.value.conversation) {
       conversation = this.previousResponse.value.conversation as any[];
@@ -243,8 +205,8 @@ export class AssistantService {
     }
 
     this.requestsService
-      .postWithJson(`/`, {
-        wallet_address: walletAddress,
+      .postWithJson(`${AGENT_HOSTNAME}/`, {
+        wallet_address: WALLET_ADDRESS,
         conversation: conversation,
       })
       .subscribe({
@@ -262,6 +224,10 @@ export class AssistantService {
           if (res.evaluation) {
             aiMessage.isResolutionQuestion = true;
             this.issueResolved.next(true);
+          }
+
+          if (res.status === 'intercom') {
+            this.sendMessageToIntercom(res.details).subscribe(() => {});
           }
 
           this.messagesList.next(this.messagesList.value.concat(aiMessage));
@@ -291,6 +257,13 @@ export class AssistantService {
       });
   }
 
+  sendMessageToIntercom(message: string) {
+    return this.requestsService.postWithJson(`${API_HOSTNAME}/api/intercom/conversations`, {
+      walletAddress: WALLET_ADDRESS,
+      message: message,
+    });
+  }
+
   updateMessageInput(value: string) {
     this.messageInput.next(value);
   }
@@ -302,7 +275,7 @@ export class AssistantService {
     }
 
     this.requestsService
-      .postWithJson(`/api/assistant/feedback`, {
+      .postWithJson(`${AGENT_HOSTNAME}/api/assistant/feedback`, {
         thread_id: threadId,
         feedback: feedback,
       })
