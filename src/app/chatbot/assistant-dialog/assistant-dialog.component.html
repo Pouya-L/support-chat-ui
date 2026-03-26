@@ -140,10 +140,10 @@
 
   <app-assistant-message-input
     #messageInput
-    [value]="assistantService.messageInput | async"
+    [value]="(assistantService.messageInput | async) ?? ''"
     placeholder="Ask Something..."
     [disabled]="(assistantService.loading | async) ?? false"
     (onChange)="assistantService.updateMessageInput($event)"
-    (send)="sendMessage()"
+    (send)="sendMessage($event)"
   ></app-assistant-message-input>
 </div>

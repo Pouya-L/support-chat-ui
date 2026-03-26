@@ -26,9 +26,13 @@
   }
 
   .clipboard-icon {
-    width: 12px;
-    height: 12px;
-    background-size: contain;
+  width: 12px;
+  height: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
   }
 
   &:hover {

@@ -1,126 +1,281 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { ApiService, RequestParameters } from './api-service';
+import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssistantService {
-  dialogAddAppRef: any;
+  dialogAddAppRef;
 
-  messagesList = new BehaviorSubject<any[]>([]);
-  messageInput = new BehaviorSubject<string>('');
-  suggestions = new BehaviorSubject<string[]>([
-    'Where is my purchase?',
-    'Refund status',
-    'Talk to an agent',
-  ]);
+  threadId: BehaviorSubject<string> = new BehaviorSubject<string>(null);
 
-  loading = new BehaviorSubject<boolean>(false);
-  loadingMessage = new BehaviorSubject<string | null>(null);
+  messagesList: BehaviorSubject<any[]> = new BehaviorSubject<any[]>([]);
+  messageInput: BehaviorSubject<string> = new BehaviorSubject<string>(null);
+  suggestions: BehaviorSubject<string[]> = new BehaviorSubject<string[]>([]);
 
-  threadsList = new BehaviorSubject<any[] | null>(null);
-  loadingConversationHistory = new BehaviorSubject<boolean>(false);
-  loadingConversation = new BehaviorSubject<boolean>(false);
+  loading: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  loadingMessage: BehaviorSubject<string> = new BehaviorSubject<string>(null);
 
-  scrollToBottomTrigger = new BehaviorSubject<void>(undefined);
-  focusInputTrigger = new BehaviorSubject<void>(undefined);
+  timeouts: ReturnType<typeof setTimeout>[] = [];
 
-  isLoggedIn = new BehaviorSubject<boolean>(true);
+  threadsList: BehaviorSubject<any[]> = new BehaviorSubject<any[]>(null);
+  loadingConversationHistory: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  loadingConversation: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
-  resetService() {
-    this.messagesList.next([]);
-    this.messageInput.next('');
-    this.loading.next(false);
-    this.loadingMessage.next(null);
-    this.suggestions.next(['Where is my purchase?', 'Refund status', 'Talk to an agent']);
-    this.threadsList.next(null);
-    this.scrollToBottomTrigger.next();
+  scrollToBottomTrigger: BehaviorSubject<void> = new BehaviorSubject<void>(null);
+  focusInputTrigger: BehaviorSubject<void> = new BehaviorSubject<void>(null);
+
+  isLoggedIn: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(true);
+
+  previousResponse: BehaviorSubject<any> = new BehaviorSubject<any>(null);
+
+  constructor(
+    private requestsService: ApiService,
+    private router: Router,
+  ) {
+    this.loading.subscribe((isLoading) => {
+      this.clearTimeouts();
+
+      if (isLoading) {
+        const loadingMessages: { delay: number; message: string }[] = [
+          { delay: 3000, message: 'Preparing your answer...' },
+          { delay: 8000, message: 'Still working on it...' },
+          { delay: 15000, message: 'Almost there...' },
+          { delay: 30000, message: 'Taking longer than expected...' },
+        ];
+
+        for (const loadingMessage of loadingMessages) {
+          const timeout = setTimeout(() => {
+            this.loadingMessage.next(loadingMessage.message);
+          }, loadingMessage.delay);
+
+          this.timeouts.push(timeout);
+        }
+      } else {
+        this.loadingMessage.next(null);
+      }
+    });
   }
 
-  startNewConversation() {
-    this.resetService();
+  private clearTimeouts() {
+    for (const timeout of this.timeouts) {
+      if (timeout) {
+        clearTimeout(timeout);
+      }
+    }
+    this.timeouts.length = 0;
+  }
+
+  resetService() {
+    this.threadId.next(null);
+
+    this.messagesList.next([]);
+    this.messageInput.next(null);
+    this.loading.next(false);
+    this.loadingMessage.next(null);
+    this.resetSuggestions();
+
+    this.threadsList.next(null);
+    this.loadingConversationHistory.next(false);
+    this.loadingConversation.next(false);
+
+    this.scrollToBottomTrigger.next();
+
+    this.previousResponse.next(null);
+  }
+
+  resetSuggestions() {
+    this.suggestions.next([
+      'How do I submit my app?',
+      'How long does the review process take?',
+      'Why is my app still pending approval?',
+    ]);
+  }
+
+  startNewConversation(): void {
+    this.threadId.next(null);
+    this.messagesList.next([]);
+    this.loading.next(false);
+    this.resetSuggestions();
+
+    this.threadsList.next(null);
+    this.loadingConversationHistory.next(false);
+    this.loadingConversation.next(false);
+
+    this.scrollToBottomTrigger.next();
     this.focusInputTrigger.next();
   }
 
-  getConversationHistory() {
+  getConversationHistory(): void {
+    return;
+
+    this.threadsList.next(null);
     this.loadingConversationHistory.next(true);
-
-    setTimeout(() => {
-      this.loadingConversationHistory.next(false);
-      this.threadsList.next([
-        {
-          thread_id: '1',
-          updated_at: 'Today 10:15 AM',
-          last_message: { content: 'Payment failed during checkout' },
-          suggestions: ['Retry payment', 'Talk to an agent'],
-        },
-        {
-          thread_id: '2',
-          updated_at: 'Yesterday 3:42 PM',
-          last_message: { content: 'Refund status for order #12345' },
-          suggestions: ['Refund status', 'Show transaction details'],
-        },
-      ]);
-      this.scrollToBottomTrigger.next();
-    }, 700);
-  }
-
-  openConversation(threadId: string) {
-    this.loadingConversation.next(true);
-
-    setTimeout(() => {
-      this.loadingConversation.next(false);
-      this.threadsList.next(null);
-      this.messagesList.next([
-        {
-          type: 'user',
-          content: 'I need help with my payment.',
-          timestamp: 'Today 10:10 AM',
-        },
-        {
-          type: 'ai',
-          content: 'Sure — I can help you check your payment status.',
-          timestamp: 'Today 10:11 AM',
-        },
-      ]);
-      this.suggestions.next(['Payment failed', 'Refund status']);
-      this.scrollToBottomTrigger.next();
-      this.focusInputTrigger.next();
-    }, 700);
-  }
-
-  sendMessage(receivedMessage?: string) {
-    const message = receivedMessage || this.messageInput.value;
-    if (!message?.trim()) return;
-
-    this.messagesList.next([
-      ...this.messagesList.value,
-      {
-        type: 'user',
-        content: message,
-        timestamp: 'Now',
-      },
-    ]);
-
-    this.messageInput.next('');
-    this.loading.next(true);
-    this.suggestions.next([]);
     this.scrollToBottomTrigger.next();
 
-    setTimeout(() => {
-      this.loading.next(false);
-      this.messagesList.next([
-        ...this.messagesList.value,
-        {
-          type: 'ai',
-          content: `Mock reply: I understood "${message}".`,
-          timestamp: 'Now',
+    const parameters: RequestParameters[] = [];
+    parameters.push({ label: 'order', data: 'DESC' });
+    parameters.push({ label: 'sort', data: 'updated_at' });
+    parameters.push({ label: 'limit', data: '5' });
+
+    if (this.threadId.value) {
+      parameters.push({ label: 'exclude_thread_id', data: this.threadId.value });
+    }
+
+    this.requestsService.get(`/api/assistant/threads`, parameters, true).subscribe({
+      next: (res: any) => {
+        this.loadingConversationHistory.next(false);
+        this.threadsList.next(
+          res.map((thread) => ({
+            ...thread,
+            updated_at: moment(thread.updated_at).local().calendar(null, {
+              sameDay: `[Today] h:mm A`,
+              lastDay: `[Yesterday] h:mm A`,
+              lastWeek: 'MM/DD, h:mm A',
+              sameElse: 'MM/DD/YYYY h:mm A',
+            }),
+          })),
+        );
+        this.scrollToBottomTrigger.next();
+      },
+      error: () => {
+        this.loadingConversationHistory.next(false);
+        const errorMessage =
+          'Opps! Something went wrong while fetching previous conversations. 😔\n\nPlease try again later.';
+        this.messagesList.next(
+          this.messagesList.value.concat({
+            type: 'error',
+            content: errorMessage,
+            timestamp: moment().local().format(`[Today] h:mm A`),
+          }),
+        );
+        this.scrollToBottomTrigger.next();
+      },
+    });
+  }
+
+  openConversation(threadId: string): void {
+    const thread = this.threadsList.value.find((item) => item.thread_id === threadId);
+
+    this.threadsList.next(null);
+    this.threadId.next(threadId);
+    this.messagesList.next([]);
+    this.loadingConversation.next(true);
+    this.suggestions.next([]);
+
+    this.requestsService.get(`/api/assistant/threads/${threadId}`, [], true).subscribe({
+      next: (res: any) => {
+        this.loadingConversation.next(false);
+
+        this.messagesList.next(
+          res.map((message) => ({
+            type: message.author === 'system' ? 'ai' : 'user',
+            content: message.content,
+            timestamp: moment(message.timestamp).local().calendar(null, {
+              sameDay: `[Today] h:mm A`,
+              lastDay: `[Yesterday] h:mm A`,
+              lastWeek: 'MM/DD, h:mm A',
+              sameElse: 'MM/DD/YYYY h:mm A',
+            }),
+          })),
+        );
+
+        this.suggestions.next(thread.suggestions);
+
+        this.scrollToBottomTrigger.next();
+        this.focusInputTrigger.next();
+      },
+      error: () => {
+        this.loadingConversation.next(false);
+        const errorMessage =
+          'Oops! Something went wrong while loading the conversation. 😔\n\nPlease try again later.';
+        this.messagesList.next(
+          this.messagesList.value.concat({
+            type: 'error',
+            content: errorMessage,
+            timestamp: moment().local().format(`[Today] h:mm A`),
+          }),
+        );
+        this.scrollToBottomTrigger.next();
+        this.focusInputTrigger.next();
+      },
+    });
+  }
+
+  sendMessage(receivedMessage: string): void {
+    const message = receivedMessage || this.messageInput.value;
+
+    this.messagesList.next(
+      this.messagesList.value.concat({
+        type: 'user',
+        content: message,
+        timestamp: moment().format(`[Today] h:mm A`),
+      }),
+    );
+
+    this.messageInput.next(null);
+    this.threadsList.next(null);
+    this.loading.next(true);
+    this.suggestions.next([]);
+
+    this.scrollToBottomTrigger.next();
+
+    const walletAddress: string = 'asdafasfas';
+    let conversation: any[] = [];
+    if (this.previousResponse.value && this.previousResponse.value.conversation) {
+      conversation = this.previousResponse.value.conversation as any[];
+      conversation[conversation.length - 1].user = receivedMessage;
+    } else {
+      conversation.push({
+        gpt: '',
+        user: receivedMessage,
+      });
+    }
+
+    this.requestsService
+      .postWithJson(`/`, {
+        wallet_address: walletAddress,
+        conversation: conversation,
+      })
+      .subscribe({
+        next: (res: any) => {
+          this.loading.next(false);
+          this.previousResponse.next(res);
+          this.threadId.next(res.thread_id);
+          this.messagesList.next(
+            this.messagesList.value.concat({
+              type: 'ai',
+              content: res.conversation[res.conversation.length - 1].gpt,
+              timestamp: moment().local().format(`[Today] h:mm A`),
+            }),
+          );
+
+          if (res.suggestions) {
+            this.suggestions.next(res.suggestions);
+          }
+
+          this.scrollToBottomTrigger.next();
+          this.focusInputTrigger.next();
         },
-      ]);
-      this.suggestions.next(['Where is my purchase?', 'Refund status', 'Talk to an agent']);
-      this.scrollToBottomTrigger.next();
-      this.focusInputTrigger.next();
-    }, 1000);
+        error: () => {
+          this.loading.next(false);
+          const errorMessage =
+            'Oops! Something went wrong on my end. 😔\n\nFeel free to rephrase your question or try again!';
+          this.messagesList.next(
+            this.messagesList.value.concat({
+              type: 'error',
+              content: errorMessage,
+              timestamp: moment().local().format(`[Today] h:mm A`),
+            }),
+          );
+
+          this.scrollToBottomTrigger.next();
+          this.focusInputTrigger.next();
+        },
+      });
   }
 
   updateMessageInput(value: string) {

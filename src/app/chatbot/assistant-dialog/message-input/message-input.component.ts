@@ -7,24 +7,18 @@ import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@
   standalone: false,
 })
 export class MessageInput {
-  @Input() value: any = '';
+  @Input() value: string = '';
   @Input() placeholder: string = '';
-
   @Input() showError: boolean = false;
   @Input() disabled = false;
 
-  @Output()
-  send = new EventEmitter();
+  @Output() send = new EventEmitter<string>();
+  @Output() onChange = new EventEmitter<string>();
 
-  @Output()
-  onChange = new EventEmitter();
+  @ViewChild('textInput') textInput!: ElementRef<HTMLTextAreaElement>;
 
-  @ViewChild('textInput') textInput!: ElementRef<HTMLInputElement>;
-
-  constructor() {}
-
-  changed(event: any) {
-    this.value = event;
+  onInputChange(value: string) {
+    this.value = value;
     this.onChange.emit(this.value);
   }
 
@@ -36,7 +30,7 @@ export class MessageInput {
   }
 
   sendEmit() {
-    if (this.disabled || !this.value) {
+    if (this.disabled || !this.value?.trim()) {
       return;
     }
 

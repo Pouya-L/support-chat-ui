@@ -1,6 +1,5 @@
 @use "@angular/material" as mat;
 @use "variables";
-@use "fontface";
 @include mat.elevation-classes();
 @include mat.app-background();
 
@@ -119,7 +118,7 @@ $my-theme: mat.m2-define-light-theme(
 
 @include mat.all-component-themes($my-theme);
 
-@import "~@angular/material/prebuilt-themes/indigo-pink.css";
+@import "@angular/material/prebuilt-themes/indigo-pink.css";
 
 article,
 aside,

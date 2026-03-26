@@ -1,17 +1,26 @@
-<div class="input-widget">
-    <textarea
-        #textInput
-        [class.error]="showError"
-        [placeholder]="placeholder"
-        [disabled]="disabled"
-        [ngModel]="disabled ? placeholder : value"
-        (ngModelChange)="changed($event)"
-        (keydown)="handleKeydown($event)"
-        title=""
-        rows="1"
-    ></textarea>
+<div class="message-input-wrapper" [class.disabled]="disabled" [class.error]="showError">
+  <textarea
+    #textInput
+    class="message-textarea"
+    [ngModel]="value"
+    (ngModelChange)="onInputChange($event)"
+    (keydown)="handleKeydown($event)"
+    [disabled]="disabled"
+    [placeholder]="placeholder"
+    rows="1"
+  ></textarea>
 
-    <img src="/assets/images/assistant/seperator.svg" class="seperator" alt="seperator image" />
+  <div class="input-actions">
+    <span class="separator"></span>
 
-    <img src="/assets/images/assistant/send-to.svg" class="send" alt="send button" (click)="sendEmit()" />
+    <button
+      type="button"
+      class="send-button"
+      (click)="sendEmit()"
+      [disabled]="disabled || !value.trim()"
+      aria-label="Send message"
+    >
+      ➤
+    </button>
+  </div>
 </div>
