@@ -1,7 +1,27 @@
-<div class="message-suggestions">
-  @for (suggestion of suggestions | async; track suggestion) {
-    <div class="suggestion" (click)="sendEmit(suggestion)">
-      {{ suggestion }}
-    </div>
-  }
+<div class="suggestions-wrapper">
+  <button
+    class="scroll-button scroll-left"
+    [hidden]="!canScrollLeft"
+    (click)="scrollLeft()"
+    aria-label="Scroll left"
+  >
+    ‹
+  </button>
+
+  <div class="message-suggestions" #suggestionsContainer (scroll)="updateScrollButtons()">
+    @for (suggestion of suggestions | async; track suggestion) {
+      <div class="suggestion" (click)="sendEmit(suggestion)">
+        {{ suggestion }}
+      </div>
+    }
+  </div>
+
+  <button
+    class="scroll-button scroll-right"
+    [hidden]="!canScrollRight"
+    (click)="scrollRight()"
+    aria-label="Scroll right"
+  >
+    ›
+  </button>
 </div>

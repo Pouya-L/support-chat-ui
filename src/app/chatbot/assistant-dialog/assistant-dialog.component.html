@@ -60,6 +60,12 @@
           <p class="timestamp">{{ message.timestamp }}</p>
         </div>
       </div>
+
+      @if (message.isResolutionQuestion) {
+        <app-resolution-feedback
+          (feedbackSubmitted)="submitResolutionFeedback($event)"
+        ></app-resolution-feedback>
+      }
     }
 
     @if (assistantService.loading | async) {
@@ -130,7 +136,9 @@
     }
   </div>
 
-  @if ((assistantService.suggestions | async)?.length) {
+  @if (
+    (assistantService.suggestions | async)?.length && !(assistantService.issueResolved | async)
+  ) {
     <app-assistant-message-suggestions
       [suggestions]="assistantService.suggestions"
       (send)="sendMessage($event)"
@@ -138,12 +146,20 @@
     </app-assistant-message-suggestions>
   }
 
-  <app-assistant-message-input
-    #messageInput
-    [value]="(assistantService.messageInput | async) ?? ''"
-    placeholder="Ask Something..."
-    [disabled]="(assistantService.loading | async) ?? false"
-    (onChange)="assistantService.updateMessageInput($event)"
-    (send)="sendMessage($event)"
-  ></app-assistant-message-input>
+  @if (!(assistantService.issueResolved | async)) {
+    <app-assistant-message-input
+      #messageInput
+      [value]="(assistantService.messageInput | async) ?? ''"
+      placeholder="Ask Something..."
+      [disabled]="(assistantService.loading | async) ?? false"
+      (onChange)="assistantService.updateMessageInput($event)"
+      (send)="sendMessage($event)"
+    ></app-assistant-message-input>
+  } @else {
+    <div class="conversation-ended">
+      <button class="new-conversation-btn" (click)="startNewConversation()">
+        Start New Conversation
+      </button>
+    </div>
+  }
 </div>

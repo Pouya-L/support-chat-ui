@@ -32,6 +32,8 @@ export class AssistantService {
 
   previousResponse: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 
+  issueResolved: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+
   constructor(
     private requestsService: ApiService,
     private router: Router,
@@ -85,6 +87,7 @@ export class AssistantService {
     this.scrollToBottomTrigger.next();
 
     this.previousResponse.next(null);
+    this.issueResolved.next(false);
   }
 
   resetSuggestions() {
@@ -92,8 +95,8 @@ export class AssistantService {
       'I can’t finalize checkout!',
       'I didn’t receive my item!',
       'I was charged twice!',
-	  'I was charged the wrong amount',
-	  'I lost my wallet'
+      'I was charged the wrong amount',
+      'I lost my wallet',
     ]);
   }
 
@@ -106,6 +109,8 @@ export class AssistantService {
     this.threadsList.next(null);
     this.loadingConversationHistory.next(false);
     this.loadingConversation.next(false);
+
+    this.issueResolved.next(false);
 
     this.scrollToBottomTrigger.next();
     this.focusInputTrigger.next();
@@ -247,13 +252,19 @@ export class AssistantService {
           this.loading.next(false);
           this.previousResponse.next(res);
           this.threadId.next(res.thread_id);
-          this.messagesList.next(
-            this.messagesList.value.concat({
-              type: 'ai',
-              content: res.conversation[res.conversation.length - 1].gpt,
-              timestamp: moment().local().format(`[Today] h:mm A`),
-            }),
-          );
+
+          const aiMessage: any = {
+            type: 'ai',
+            content: res.conversation[res.conversation.length - 1].gpt,
+            timestamp: moment().local().format(`[Today] h:mm A`),
+          };
+
+          if (res.evaluation) {
+            aiMessage.isResolutionQuestion = true;
+            this.issueResolved.next(true);
+          }
+
+          this.messagesList.next(this.messagesList.value.concat(aiMessage));
 
           if (res.suggestions) {
             this.suggestions.next(res.suggestions);
@@ -282,5 +293,31 @@ export class AssistantService {
 
   updateMessageInput(value: string) {
     this.messageInput.next(value);
+  }
+
+  submitFeedback(feedback: 'up' | 'down'): void {
+    const threadId = this.threadId.value;
+    if (!threadId) {
+      return;
+    }
+
+    this.requestsService
+      .postWithJson(`/api/assistant/feedback`, {
+        thread_id: threadId,
+        feedback: feedback,
+      })
+      .subscribe({
+        next: () => {},
+        error: () => {
+          const errorMessage = 'Failed to submit feedback. Please try again.';
+          this.messagesList.next(
+            this.messagesList.value.concat({
+              type: 'error',
+              content: errorMessage,
+              timestamp: moment().local().format(`[Today] h:mm A`),
+            }),
+          );
+        },
+      });
   }
 }

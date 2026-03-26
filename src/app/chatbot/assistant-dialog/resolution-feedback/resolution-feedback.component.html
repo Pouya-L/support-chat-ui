@@ -1,0 +1,25 @@
+<div class="resolution-feedback">
+  @if (!isSubmitted()) {
+    <p class="feedback-question">Was this helpful?</p>
+    <div class="feedback-buttons">
+      <button
+        class="feedback-btn thumbs-up"
+        (click)="submitFeedback('up')"
+        aria-label="Yes, this was helpful"
+      >
+        👍
+      </button>
+      <button
+        class="feedback-btn thumbs-down"
+        (click)="submitFeedback('down')"
+        aria-label="No, this was not helpful"
+      >
+        👎
+      </button>
+    </div>
+  } @else {
+    <div class="confirmation-message">
+      <p>Thanks for your feedback! 😊</p>
+    </div>
+  }
+</div>

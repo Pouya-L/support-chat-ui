@@ -14,6 +14,7 @@ import { OptionsDropdown } from './options-dropdown/options-dropdown.component';
 import { ClipboardButton } from './clipboard-button/clipboard-button.component';
 import { LottieComponent } from 'ngx-lottie';
 import { MessageSuggestions } from './message-suggestions/message-suggestions.component';
+import { ResolutionFeedbackComponent } from './resolution-feedback/resolution-feedback.component';
 
 function markedOptionsFactory(): MarkedOptions {
   const renderer = new MarkedRenderer();
@@ -47,6 +48,7 @@ function markedOptionsFactory(): MarkedOptions {
     MessageSuggestions,
     MessageInput,
     ClipboardButton,
+    ResolutionFeedbackComponent,
   ],
   imports: [
     CommonModule,

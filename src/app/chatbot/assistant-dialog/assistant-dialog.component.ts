@@ -77,4 +77,8 @@ export class AssistantDialogComponent implements AfterViewInit {
   closeDialog() {
     this.dialogRef.close();
   }
+
+  submitResolutionFeedback(feedback: 'up' | 'down'): void {
+    this.assistantService.submitFeedback(feedback);
+  }
 }

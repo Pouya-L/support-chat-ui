@@ -1,0 +1,75 @@
+@use '../../styles/variables';
+
+.resolution-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background-color: variables.$assistantGrayVeryLight;
+  border-radius: 12px;
+  margin: 12px 0;
+
+  .feedback-question {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: variables.$assistantGray;
+    text-align: center;
+  }
+
+  .feedback-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .feedback-btn {
+    background: transparent;
+    border: 2px solid variables.$assistantGray;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        border-color: variables.$orange;
+        background-color: variables.$orange;
+        transform: scale(1.1);
+      }
+    }
+
+    &.thumbs-up {
+      &:active {
+        background-color: #4caf50;
+        border-color: #4caf50;
+      }
+    }
+
+    &.thumbs-down {
+      &:active {
+        background-color: #f44336;
+        border-color: #f44336;
+      }
+    }
+  }
+
+  .confirmation-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #4caf50;
+    font-weight: 600;
+
+    p {
+      margin: 0;
+      font-size: 14px;
+    }
+  }
+}
