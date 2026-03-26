@@ -225,7 +225,7 @@ export class AssistantService {
 
     this.scrollToBottomTrigger.next();
 
-    const walletAddress: string = 'asdafasfas';
+    const walletAddress: string = '0xC08a2cF6154256D17c53bE3E94E8a8ce0Fdf184f';
     let conversation: any[] = [];
     if (this.previousResponse.value && this.previousResponse.value.conversation) {
       conversation = this.previousResponse.value.conversation as any[];
