@@ -89,9 +89,11 @@ export class AssistantService {
 
   resetSuggestions() {
     this.suggestions.next([
-      'How do I submit my app?',
-      'How long does the review process take?',
-      'Why is my app still pending approval?',
+      'I can’t finalize checkout!',
+      'I didn’t receive my item!',
+      'I was charged twice!',
+	  'I was charged the wrong amount',
+	  'I lost my wallet'
     ]);
   }
 
