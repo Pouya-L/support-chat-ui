@@ -1,0 +1,7 @@
+<div class="message-suggestions">
+  @for (suggestion of suggestions | async; track suggestion) {
+    <div class="suggestion" (click)="sendEmit(suggestion)">
+      {{ suggestion }}
+    </div>
+  }
+</div>

@@ -1,0 +1,34 @@
+<div
+  class="button-container"
+  [class.no-cursor]="loading"
+  (click)="toggleDropdown()"
+  [class.scale]="!(showDropdown | async)"
+>
+  <div class="label-container">
+    <!-- @if (loading) {
+      <app-loading-spinner align="horizontal" size="small"> </app-loading-spinner>
+    } -->
+
+    @if (!loading) {
+      <!-- <img class="dropdown-icon" [class.hide]="showDropdown | async" #img src="assets/images/assistant/options.svg" /> -->
+      ⋮
+    }
+
+    @if (showDropdown | async) {
+      <div class="dropdown-content" (click)="$event.stopPropagation()">
+        <div class="user-drop">
+          <div class="menu-item" (click)="startNewConversation.emit(); closeDropdown()">
+            <!-- <div class="icon new"></div> -->
+            <p class="left-margin big-line-height">New Conversation</p>
+          </div>
+          @if (this.isLoggedIn) {
+            <div class="menu-item" (click)="openConversationHistory.emit(); closeDropdown()">
+              <!-- <div class="icon history"></div> -->
+              <p class="left-margin big-line-height">Previous Conversations</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

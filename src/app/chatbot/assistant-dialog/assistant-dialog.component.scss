@@ -1,0 +1,473 @@
+@use '../styles/variables';
+
+.assistant-chatbox {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: variables.$white;
+  overflow: visible;
+  border-radius: 14px;
+
+  @media (max-width: variables.$assistantMobileMaxWidth) {
+    border-radius: 0;
+  }
+
+  .chatbox-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: variables.$assistantGrayVeryLight;
+    height: 90px;
+    border-radius: 14px 14px 0 0;
+
+    @media (max-width: variables.$assistantMobileMaxWidth) {
+      border-radius: 0;
+    }
+
+    .assistant-avatar {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+
+      @media (max-width: variables.$assistantMobileMaxWidth) {
+        left: 16px;
+      }
+
+      ng-lottie {
+        width: 115px;
+        height: 154px;
+        position: absolute;
+        top: -112px;
+        left: 0;
+
+        @media (max-width: variables.$assistantMobileMaxWidth) {
+          display: none;
+        }
+      }
+
+      .floating-bot {
+        position: absolute;
+        left: 0;
+        width: 52px;
+        height: 70px;
+        top: -35px;
+        display: none;
+
+        @media (max-width: variables.$assistantMobileMaxWidth) {
+          display: block;
+        }
+      }
+
+      .shadow {
+        position: absolute;
+        top: 32px;
+        width: 25px;
+        left: 17px;
+        display: none;
+
+        @media (max-width: variables.$assistantMobileMaxWidth) {
+          display: block;
+        }
+      }
+    }
+
+    .assistant-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-left: 120px;
+
+      @media (max-width: variables.$assistantMobileMaxWidth) {
+        margin-left: 80px;
+      }
+
+      h4 {
+        font-size: 18px !important;
+        font-weight: 700 !important;
+        line-height: 138% !important;
+        color: variables.$darkestGray !important;
+      }
+
+      .status {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        align-items: center;
+
+        img {
+          width: 8px;
+          height: 8px;
+        }
+
+        p {
+          font-size: 12px !important;
+          font-weight: 500 !important;
+          line-height: 138% !important;
+          color: variables.$darkestGray !important;
+          margin: 0 !important;
+        }
+      }
+    }
+
+    .options {
+      display: flex;
+      flex-direction: row;
+      align-self: start;
+      margin-top: 10px;
+      margin-right: 10px;
+
+      .close-button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: 0.3s;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+
+        &:hover {
+          background: variables.$assistantGrayLight;
+        }
+
+        img {
+          width: auto;
+          height: 20px;
+        }
+      }
+    }
+  }
+
+  .chatbox-messages {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 25px 4px 25px;
+    overflow-y: auto;
+    background-color: variables.$white;
+    gap: 16px;
+
+    .message {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 8px;
+
+      img {
+        width: 32px;
+        height: 32px;
+
+        &.writing-animation {
+          height: unset;
+        }
+      }
+
+      .text-and-timestamp {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+
+        .text {
+          margin: 0;
+          padding: 12px;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 122%;
+          word-break: break-word;
+          overflow-wrap: break-word;
+          max-width: 100%;
+          box-sizing: border-box;
+          min-height: 40px;
+          justify-content: center;
+
+          @media (max-width: variables.$tabletMaxWidth) {
+            font-size: 12px;
+          }
+
+          @media (max-width: variables.$assistantMobileMaxWidth) {
+            font-size: 14px;
+          }
+
+          markdown ::ng-deep {
+            overflow-wrap: anywhere;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            h1,
+            h2,
+            h3,
+            h4,
+            h5,
+            h6 {
+              font-size: inherit !important;
+              font-weight: bold !important;
+              line-height: inherit !important;
+              color: inherit !important;
+              margin-top: 8px;
+            }
+
+            ol {
+              padding-inline-start: 20px;
+              list-style: decimal;
+              gap: 8px;
+              display: flex;
+              flex-direction: column;
+              margin: 0;
+            }
+
+            ul {
+              padding-inline-start: 20px;
+              list-style: disc;
+              gap: 8px;
+              display: flex;
+              flex-direction: column;
+              margin: 0;
+            }
+
+            p,
+            li {
+              font-size: inherit !important;
+              font-weight: inherit !important;
+              line-height: inherit !important;
+              color: inherit !important;
+              margin: 0 !important;
+            }
+
+            li {
+              overflow-wrap: anywhere;
+              list-style: unset;
+
+              div:has(> pre[class^='language-']) {
+                margin-top: 8px;
+              }
+            }
+
+            li > * + * {
+              margin-top: 8px;
+            }
+
+            a {
+              color: variables.$orange !important;
+              text-decoration: underline !important;
+              font-size: inherit !important;
+              font-weight: inherit !important;
+              line-height: inherit !important;
+              margin: inherit !important;
+            }
+
+            pre[class^='language-'] {
+              position: relative;
+              background-color: variables.$white;
+              border-radius: 8px;
+              padding-top: 38px;
+              margin: 0;
+              overflow-x: auto;
+
+              &::before {
+                display: block;
+                position: absolute;
+                top: 12px;
+                left: 12px;
+                font-size: 12px;
+                font-weight: 400;
+                color: variables.$darkestGray;
+
+                @media (max-width: variables.$tabletMaxWidth) {
+                  font-size: 10px;
+                }
+              }
+
+              &.language-java::before {
+                content: 'java';
+              }
+
+              &.language-kotlin::before {
+                content: 'kotlin';
+              }
+
+              &.language-python::before {
+                content: 'python';
+              }
+
+              &.language-javascript::before {
+                content: 'javascript';
+              }
+
+              &.language-groovy::before {
+                content: 'groovy';
+              }
+
+              &.language-gradle::before {
+                content: 'gradle';
+              }
+
+              &.language-swift::before {
+                content: 'swift';
+              }
+
+              &.language-csharp::before {
+                content: 'c#';
+              }
+
+              &.language-xml::before {
+                content: 'xml';
+              }
+
+              &.language-bash::before {
+                content: 'bash';
+              }
+
+              &.language-json::before {
+                content: 'json';
+              }
+
+              code {
+                background-color: unset;
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+              }
+            }
+          }
+        }
+
+        .timestamp {
+          font-size: 12px !important;
+          font-weight: 400 !important;
+          line-height: 100% !important;
+          margin: 0 !important;
+          color: variables.$assistantGray !important;
+
+          @media (max-width: variables.$tabletMaxWidth) {
+            font-size: 10px;
+          }
+
+          @media (max-width: variables.$assistantMobileMaxWidth) {
+            font-size: 12px;
+          }
+        }
+      }
+
+      &.ai-message {
+        justify-content: start;
+
+        .text-and-timestamp {
+          align-items: flex-start;
+
+          .text {
+            color: variables.$darkestGray;
+            background-color: variables.$assistantGrayVeryLight;
+            border-radius: 0px 12px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+
+            &.error {
+              border: solid 1px variables.$red !important;
+            }
+
+            &.loading {
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              gap: 6px;
+              font-size: 12px;
+              color: variables.$assistantGray;
+
+              @media (max-width: variables.$tabletMaxWidth) {
+                font-size: 10px;
+              }
+
+              @media (max-width: variables.$assistantMobileMaxWidth) {
+                font-size: 12px;
+              }
+            }
+
+            .conversations-list {
+              display: flex;
+              flex-direction: column;
+              gap: 4px;
+
+              .conversation {
+                cursor: pointer;
+                background-color: variables.$white;
+                display: flex;
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                border-radius: 8px;
+                padding: 12px;
+                transition: 0.3s;
+
+                &:hover {
+                  background-color: variables.$assistantGrayVeryVeryLight;
+                }
+
+                .conversation-info {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 4px;
+                  min-width: 0;
+
+                  .conversation-title {
+                    font-weight: 500 !important;
+                    font-size: inherit !important;
+                    line-height: 130% !important;
+                    height: 1.3em !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    overflow-wrap: anywhere !important;
+                    white-space: nowrap !important;
+                    margin: 0 !important;
+                  }
+
+                  .conversation-timestamp {
+                    font-weight: 400 !important;
+                    font-size: inherit !important;
+                    line-height: 100% !important;
+                    margin: 0 !important;
+                    color: variables.$assistantGrayDark !important;
+                  }
+                }
+              }
+            }
+          }
+
+          .timestamp {
+            text-align: start;
+          }
+        }
+      }
+
+      &.user-message {
+        justify-content: end;
+
+        .text-and-timestamp {
+          align-items: flex-end;
+
+          .text {
+            color: variables.$white;
+            background-color: variables.$orange;
+            border-radius: 12px 0px 12px 12px;
+            margin-left: 40px;
+          }
+
+          .timestamp {
+            text-align: end;
+          }
+        }
+      }
+    }
+  }
+
+  app-assistant-message-suggestions {
+    padding: 8px 10px 0 10px;
+  }
+
+  app-assistant-message-input {
+    padding: 8px 10px 13px 10px;
+  }
+}

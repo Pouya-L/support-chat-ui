@@ -1,0 +1,94 @@
+$fontFamily: "Poppins";
+
+$default-transition: all 0.3s ease;
+
+$inputBoxShadow: 0 0 2px 0 rgba(0, 0, 0, 0.3);
+
+$black: #000000;
+$white: #ffffff;
+
+$almostBlack: #171717;
+$orangeVeryLight: rgba(254, 193, 72, 0.15);
+$orangeLight: #fec146;
+$orange: #fe6446;
+$gray: #acacac;
+$darkestGray: #222c39;
+
+$grey: #999;
+$light-grey: #dadada;
+$lightest-grey: #eee;
+$subtitle-black: #171717;
+$bar-support-links: #d4d4d4;
+$menu-bar-font-color: #efefef;
+$menu-bar-splitters: #c2c2c2;
+$table-stripped: #f2f2f2;
+$breadcrumb-margin: #e3e3e3;
+
+$black: #000000;
+$white: #ffffff;
+$red: #da4b5d;
+$grayVeryLight: #f7f7f7;
+$grayLight: #e0e0e0;
+$grayMedium: #bcbcbc;
+$grayDark: #6a6a6a;
+$grayVeryDark: #182f41;
+$green: #6ac259;
+$grayBgTable: rgba(247, 247, 247, 0.5);
+$pinkLight: #ffcfd5;
+$placeholderFont: #8e8e8e;
+
+$inputBoxShadow: 0 0 2px 0 rgba(0, 0, 0, 0.3);
+$cardBoxShadow: 0 2px 32px 0 rgba(0, 0, 0, 0.2);
+$btnHoverGlow: 0 0 11px 0px #999999;
+$btnHoverGlowWhite: 0 0 11px 0px rgba(255, 255, 255, 0.85);
+$inputInvalidGlow: 0 0 11px 0px rgba(218, 75, 93, 0.85);
+$menuHoverTextGlow: 0px 0px 8px rgba(255, 255, 255, 0.5);
+$menuHoverTextGlow2: 0px 0px 8px rgba(255, 255, 255, 0.85);
+$btnBackground: linear-gradient(132deg, #2647ad 0%, #3466ff 47%, #11e7c9 100%);
+$btnBackgroundSmall: linear-gradient(132deg, #3261f0 47%, #20aee1 100%);
+$btnBackgroundHover: linear-gradient(112deg, #fe6446 20%, #4700c0 100%);
+$uploadCardHoverGlow: 0 0 14px 0 rgba(153, 153, 153, 0.48);
+$footerBackground: linear-gradient(to left, #f6f6f7, #eaeaeb);
+
+$miniMobile: 320px;
+$mobileMaxWidth: 599px;
+
+$tabletMinWidth: 600px;
+$tabletMaxWidth: 1024px;
+
+$desktopSmallMinWidth: 1025px;
+$desktopSmallMaxWidth: 1439px;
+
+$desktopMinWidth: 1440px;
+
+$tabletMinWidth: 600px;
+$tabletMaxWidth: 1024px;
+
+$pageMaxWidth: 1600px;
+
+$inputFontSize: 14px;
+$inputFontSizeMobile: 13px;
+$inputPlaceholderColor: #cbcbcb;
+$inputDisabledBackground: #dddddd;
+
+$basicFontSize: 16px;
+
+$fontSizeSmaller: 0.75rem;
+$fontSizeSmall: 0.875rem;
+$fontSizeDefault: 1rem;
+$fontSizeTitle: 1.5rem;
+$fontSizeTitleLg: 1.75rem;
+$fontSizeLg: 2rem;
+
+$fontWeightLight: 300;
+$fontWeightRegular: 400;
+$fontWeightMedium: 500;
+$fontSemiBold: 600;
+$fontWeightBold: 700;
+
+$assistantGray: #97989f;
+$assistantGrayDark: #909090;
+$assistantGrayLight: #dbdbdb;
+$assistantGrayVeryLight: #f7fbff;
+$assistantGrayVeryVeryLight: #f9f9f9;
+$assistantMobileMaxWidth: 450px;

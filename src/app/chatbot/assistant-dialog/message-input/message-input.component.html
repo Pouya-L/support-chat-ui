@@ -1,0 +1,17 @@
+<div class="input-widget">
+    <textarea
+        #textInput
+        [class.error]="showError"
+        [placeholder]="placeholder"
+        [disabled]="disabled"
+        [ngModel]="disabled ? placeholder : value"
+        (ngModelChange)="changed($event)"
+        (keydown)="handleKeydown($event)"
+        title=""
+        rows="1"
+    ></textarea>
+
+    <img src="/assets/images/assistant/seperator.svg" class="seperator" alt="seperator image" />
+
+    <img src="/assets/images/assistant/send-to.svg" class="send" alt="send button" (click)="sendEmit()" />
+</div>

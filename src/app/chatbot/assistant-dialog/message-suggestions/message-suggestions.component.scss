@@ -1,0 +1,57 @@
+@use '../../styles/variables';
+
+.message-suggestions {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (max-width: variables.$assistantMobileMaxWidth) {
+    height: 44px;
+  }
+
+  .suggestion {
+    display: flex;
+    flex-shrink: 0;
+    background-color: variables.$assistantGrayVeryLight;
+    margin: 0;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 122%;
+    border-radius: 20px;
+    white-space: nowrap;
+    transition: unset;
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    -webkit-touch-callout: none;
+
+    @media (max-width: variables.$tabletMaxWidth) {
+      font-size: 12px;
+    }
+
+    @media (max-width: variables.$assistantMobileMaxWidth) {
+      font-size: 14px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: variables.$white;
+        background-color: variables.$orange;
+        transition: background 0.3s;
+        cursor: pointer;
+      }
+    }
+  }
+}

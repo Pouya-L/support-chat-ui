@@ -1,0 +1,3 @@
+<div id="assistant-launcher" class="pointer help-button" [class.open]="isAssistantOpen" (mouseenter)="onHelpHover(true)" (mouseleave)="onHelpHover(false)" (click)="onHelpClick()">
+    <div class="dialog-bubble" [class.show]="!isAssistantOpen && isAssistantHover">Need help?</div>
+</div>

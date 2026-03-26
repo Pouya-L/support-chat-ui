@@ -1,0 +1,149 @@
+<div class="assistant-chatbox">
+  <div class="chatbox-header">
+    <div class="assistant-avatar">
+      <ng-lottie [options]="assistant_animation"></ng-lottie>
+
+      <!-- <img class="floating-bot" src="/assets/images/assistant/bot.png" /> -->
+      <!-- <img class="shadow" src="/assets/images/assistant/bot-shadow.png" /> -->
+    </div>
+
+    <div class="assistant-info">
+      <h4>Connectoide</h4>
+      <div class="status">
+        <!-- <img src="/assets/images/assistant/online.svg" alt="Assistant Avatar" /> -->
+        <p class="xxs">Ready to help</p>
+      </div>
+    </div>
+
+    <div class="options">
+      <app-assistant-options-dropdown
+        [loading]="false"
+        [isLoggedIn]="(this.assistantService.isLoggedIn | async) ?? false"
+        (startNewConversation)="startNewConversation()"
+        (openConversationHistory)="openConversationHistory()"
+        (openIntercom)="openIntercom()"
+      >
+      </app-assistant-options-dropdown>
+
+      <div class="close-button" (click)="closeDialog()">
+        <!-- <img src="/assets/images/assistant/close.svg" alt="Close Button" /> -->
+        ✕
+      </div>
+    </div>
+  </div>
+
+  <div class="chatbox-messages" #messagesContainer>
+    @if (!(assistantService.loadingConversation | async)) {
+      <div class="message ai-message">
+        <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        <div class="text-and-timestamp">
+          <div class="text">
+            <markdown>{{ 'Hi there! 👋\n\nHow can I assist you today?' }}</markdown>
+          </div>
+        </div>
+      </div>
+    }
+
+    @for (message of assistantService.messagesList | async; track message) {
+      <div
+        class="message"
+        [class.ai-message]="message.type == 'ai' || message.type == 'error'"
+        [class.user-message]="message.type == 'user'"
+      >
+        @if (message.type == 'ai' || message.type == 'error') {
+          <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        }
+        <div class="text-and-timestamp">
+          <div class="text" [class.error]="message.type == 'error'">
+            <markdown clipboard>{{ message.content }}</markdown>
+          </div>
+          <p class="timestamp">{{ message.timestamp }}</p>
+        </div>
+      </div>
+    }
+
+    @if (assistantService.loading | async) {
+      <div class="message ai-message">
+        <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        <div class="text-and-timestamp">
+          <div class="text loading">
+            <!-- <img class="writing-animation" src="/assets/images/assistant/writing-animation.gif" /> -->
+            @if (assistantService.loadingMessage | async) {
+              <markdown [data]="assistantService.loadingMessage | async"></markdown>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (assistantService.loadingConversationHistory | async) {
+      <div class="message ai-message">
+        <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        <div class="text-and-timestamp">
+          <div class="text loading">
+            <!-- <img class="writing-animation" src="/assets/images/assistant/writing-animation.gif" /> -->
+            <markdown>Fetching conversations...</markdown>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (assistantService.loadingConversation | async) {
+      <div class="message ai-message">
+        <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        <div class="text-and-timestamp">
+          <div class="text loading">
+            <!-- <img class="writing-animation" src="/assets/images/assistant/writing-animation.gif" /> -->
+            <markdown>Loading conversation...</markdown>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (assistantService.threadsList | async) {
+      <div class="message ai-message">
+        <!-- <img src="/assets/images/assistant/active-button-regular.svg" /> -->
+        <div class="text-and-timestamp">
+          @if ((assistantService.threadsList | async)?.length) {
+            <div class="text">
+              <markdown>Here are our previous conversations:</markdown>
+              <div class="conversations-list">
+                @for (thread of assistantService.threadsList | async; track thread) {
+                  <div class="conversation" (click)="openConversation(thread.thread_id)">
+                    <div class="conversation-info">
+                      <p class="conversation-title">{{ thread.last_message.content }}</p>
+                      <p class="conversation-timestamp">{{ thread.updated_at }}</p>
+                    </div>
+                    <!-- <img src="/assets/images/arrow-dark-blue.svg" /> -->
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @if (!(assistantService.threadsList | async)?.length) {
+            <div class="text">
+              <markdown>No previous conversations available.</markdown>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if ((assistantService.suggestions | async)?.length) {
+    <app-assistant-message-suggestions
+      [suggestions]="assistantService.suggestions"
+      (send)="sendMessage($event)"
+    >
+    </app-assistant-message-suggestions>
+  }
+
+  <app-assistant-message-input
+    #messageInput
+    [value]="assistantService.messageInput | async"
+    placeholder="Ask Something..."
+    [disabled]="(assistantService.loading | async) ?? false"
+    (onChange)="assistantService.updateMessageInput($event)"
+    (send)="sendMessage()"
+  ></app-assistant-message-input>
+</div>
